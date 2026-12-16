@@ -15,7 +15,7 @@ import {nativeDesktopEndpoint} from '../../lib/platforms/native-desktop.js';
 import type {PlatformSession} from '../../lib/platforms/platform.js';
 import type {LogEntry} from '../../lib/vm/log-monitor.js';
 import {connectSocket, startVmServiceLogMonitor} from '../../lib/vm/observatory.js';
-import {FakeVmService, noopLog, socketOf, tcpPort, vmTransport, recordElementCommands} from '../server.js';
+import {asHost, FakeVmService, noopLog, socketOf, tcpPort, vmTransport, recordElementCommands} from '../server.js';
 
 async function startVmServer(isolateIds = ['isolates/1']) {
   const server = new FakeVmService({host: '127.0.0.1', port: 0});
@@ -125,8 +125,8 @@ describe('Flutter commands over the Dart VM Service', () => {
         type: method === 'getAllocationProfile' ? 'AllocationProfile' : 'Success',
       }));
       const driver = {_transport: vmTransport({isolateId: 'isolates/1', call}, 'desktop')};
-      await execute.call(driver, 'flutter:forceGC', []);
-      await execute.call(driver, 'flutter:clearTimeline', []);
+      await execute.call(asHost(driver), 'flutter:forceGC', []);
+      await execute.call(asHost(driver), 'flutter:clearTimeline', []);
       assert.deepEqual(
         call.mock.calls.map((call) => call.arguments),
         [['getAllocationProfile', {isolateId: 'isolates/1', gc: true}], ['clearVMTimeline']],
@@ -156,7 +156,7 @@ describe('Flutter commands over the Dart VM Service', () => {
       reply: () => unknown = () => ({isError: false, response: {}}),
     ) {
       const server = await startVmServer();
-      const receivedCommands: unknown[] = [];
+      const receivedCommands: {command: string}[] = [];
       server.register('ext.flutter.driver', (params) => {
         receivedCommands.push(params);
         return reply();
@@ -196,7 +196,7 @@ describe('Flutter commands over the Dart VM Service', () => {
     for (const {label, command, action} of actionCases) {
       it(`sendTextInputAction ${label}`, {timeout: 5000}, async (t) => {
         const {driver, receivedCommands} = await createConnectedDriver(t);
-        assert.deepEqual(await execute.call(driver, command, [action]), {});
+        assert.deepEqual(await execute.call(asHost(driver), command, [action]), {});
         assert.deepEqual(receivedCommands, [{command: 'send_text_input_action', action, isolateId: 'isolates/1'}]);
       });
     }
@@ -227,7 +227,7 @@ describe('Flutter commands over the Dart VM Service', () => {
     for (const {label, args} of invalidCases) {
       it(`sendTextInputAction rejects ${label} before dispatch`, async () => {
         const {driver, calls} = recordElementCommands({});
-        await assert.rejects(execute.call(driver, 'flutter:sendTextInputAction', args), (err) => {
+        await assert.rejects(execute.call(asHost(driver), 'flutter:sendTextInputAction', args), (err) => {
           assert.ok(err instanceof errors.InvalidArgumentError);
           assert.equal(err.error, 'invalid argument');
           assert.equal(err.w3cStatus, 400);
@@ -247,7 +247,7 @@ describe('Flutter commands over the Dart VM Service', () => {
       }));
 
       await assert.rejects(
-        execute.call(driver, 'flutter:sendTextInputAction', ['done']),
+        execute.call(asHost(driver), 'flutter:sendTextInputAction', ['done']),
         /Cannot execute command send_text_input_action, server response[\s\S]*Text emulation is disabled/,
       );
     });
@@ -260,7 +260,7 @@ describe('Flutter commands over the Dart VM Service', () => {
       };
 
       await assert.rejects(
-        execute.call(driver, 'flutter:sendTextInputAction', ['done']),
+        execute.call(asHost(driver), 'flutter:sendTextInputAction', ['done']),
         /Cannot execute command send_text_input_action, no response from the Dart VM/,
       );
     });
@@ -272,7 +272,7 @@ describe('Flutter commands over the Dart VM Service', () => {
       }));
       const finder = Buffer.from(JSON.stringify({finderType: 'ByText', text: 'absent'})).toString('base64');
       await assert.rejects(
-        execute.call(driver, 'flutter:scrollUntilVisible', [
+        execute.call(asHost(driver), 'flutter:scrollUntilVisible', [
           finder,
           {
             item: finder,
@@ -298,7 +298,7 @@ describe('Flutter commands over the Dart VM Service', () => {
       const {driver} = await createConnectedDriver(t, () => {
         throw new Error('VM exploded');
       });
-      await assert.rejects(execute.call(driver, 'flutter:checkHealth', []), /VM exploded/);
+      await assert.rejects(execute.call(asHost(driver), 'flutter:checkHealth', []), /VM exploded/);
       assert.ok(socketOf(driver)!.isConnected);
     });
 
@@ -306,7 +306,7 @@ describe('Flutter commands over the Dart VM Service', () => {
       const {driver, receivedCommands} = await createConnectedDriver(t, () => new Promise(() => {}));
       const finder = Buffer.from(JSON.stringify({finderType: 'ByText', text: 'no VM reply'})).toString('base64');
       await assert.rejects(
-        execute.call(driver, 'flutter:scrollUntilVisible', [
+        execute.call(asHost(driver), 'flutter:scrollUntilVisible', [
           finder,
           {
             item: finder,
@@ -318,7 +318,7 @@ describe('Flutter commands over the Dart VM Service', () => {
         errors.TimeoutError,
       );
       assert.deepEqual(
-        receivedCommands.map((entry: {command: string}) => entry.command),
+        receivedCommands.map((entry) => entry.command),
         ['waitFor', 'scroll'],
       );
       // The caller's deadline and the transport timers can expire on successive event-loop turns.
@@ -373,14 +373,17 @@ describe('Flutter commands over the Dart VM Service', () => {
     it('attaches to the running Android app using its buffered VM announcement', async (t) => {
       const {driver, monitor, entry, port} = await fixture(t);
       monitor.restoreLastMatch(entry(1234, port));
-      await execute.call(driver, 'flutter:connectObservatoryWsUrl', []);
+      await execute.call(asHost(driver), 'flutter:connectObservatoryWsUrl', []);
       assert.equal(socketOf(driver)?.isolateId, 'isolates/1');
     });
 
     it('ignores a buffered announcement from a different Android process', async (t) => {
       const {driver, monitor, entry, port} = await fixture(t);
       monitor.restoreLastMatch(entry(4321, port));
-      await assert.rejects(execute.call(driver, 'flutter:connectObservatoryWsUrl', []), /No Dart VM Service URL/);
+      await assert.rejects(
+        execute.call(asHost(driver), 'flutter:connectObservatoryWsUrl', []),
+        /No Dart VM Service URL/,
+      );
       assert.equal(monitor.lastMatch, null);
     });
 
@@ -394,7 +397,7 @@ describe('Flutter commands over the Dart VM Service', () => {
           throw new Error('Old endpoint unavailable');
         }
       };
-      await execute.call(driver, 'flutter:connectObservatoryWsUrl', []);
+      await execute.call(asHost(driver), 'flutter:connectObservatoryWsUrl', []);
       assert.equal(driver._connectedVmServiceUrl, `ws://127.0.0.1:${port}/ws`);
     });
   });
@@ -437,7 +440,10 @@ describe('Flutter commands over the Dart VM Service', () => {
         try {
           emitUrl('http://127.0.0.1:1/old=/');
 
-          await execute.call(driver, 'flutter:launchApp', ['com.example.app', {arguments: args, environment: env}]);
+          await execute.call(asHost(driver), 'flutter:launchApp', [
+            'com.example.app',
+            {arguments: args, environment: env},
+          ]);
 
           assert.deepEqual(launch.mock.calls[0].arguments, ['test-udid', 'com.example.app', args, env]);
           assert.equal(driver._connectedVmServiceUrl, `ws://127.0.0.1:${port}/ws`);
