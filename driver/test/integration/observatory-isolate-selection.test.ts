@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {afterEach, beforeEach, it} from 'node:test';
 
-import {IosSession} from '../lib/platforms/ios.js';
-import type {IsolateSocket} from '../lib/vm/isolate_socket.js';
-import {connectSocket} from '../lib/vm/observatory.js';
-import {FakeVmService, noopLog, tcpPort} from './server.js';
+import {IosSession} from '../../lib/platforms/ios.js';
+import type {IsolateSocket} from '../../lib/vm/isolate_socket.js';
+import {connectSocket} from '../../lib/vm/observatory.js';
+import {FakeVmService, noopLog, tcpPort} from '../server.js';
 
 let server: FakeVmService;
 let url: string;

@@ -93,3 +93,15 @@ export const browserTransport = (browser: unknown) => new ChromiumTransport(brow
 
 /** The Dart VM connection of a driver whose session uses a VM transport. */
 export const socketOf = (driver: {_transport: unknown}) => (driver._transport as VmTransport).socket;
+
+/** A driver double that records the arguments of its element commands and answers with `response`. */
+export function recordElementCommands(response: unknown) {
+  const calls: unknown[][] = [];
+  const driver = {
+    async _executeElementCommand(...args: unknown[]) {
+      calls.push(args);
+      return response;
+    },
+  };
+  return {driver, calls};
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 
-import {byText, byTooltip, byValueKey} from '../lib/commands/finders.js';
+import {byText, byTooltip, byValueKey} from '../../lib/commands/finders.js';
 
 const decode = (finder: string) => JSON.parse(Buffer.from(finder, 'base64url').toString());
 

@@ -21,3 +21,6 @@
   method, not a check of the platform.
 - Keep component descriptions and the paths they own in sync with the code.
 - Preview the diagrams with `npx likec4 start architecture`.
+- Tests: `test/unit` (mocks only, no sockets) and `test/integration` (a real `FlutterDriver` session, or real
+  sockets to the fake VM service in `test/server.ts`). Run `npm run test:unit`, `npm run test:integration`, or
+  `npm test` for both. The end-to-end tests that need a device or a browser are in `example/nodejs`.

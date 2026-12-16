@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 
-import {browserTransport, vmTransport} from './server.js';
+import {browserTransport, vmTransport} from '../server.js';
 
 const socketDouble = () => {
   const calls: string[] = [];

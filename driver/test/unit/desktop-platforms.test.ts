@@ -4,10 +4,9 @@ import {afterEach, describe, it, mock} from 'node:test';
 import {Chromedriver} from 'appium-chromedriver';
 import {errors} from 'appium/driver.js';
 
-import {DesktopChromiumPlatform} from '../lib/platforms/desktop-chromium.js';
-import {NativeDesktopPlatform} from '../lib/platforms/native-desktop.js';
-import type {VmTransport} from '../lib/vm/vm-transport.js';
-import {FakeVmService, noopLog, tcpPort} from './server.js';
+import {DesktopChromiumPlatform} from '../../lib/platforms/desktop-chromium.js';
+import {NativeDesktopPlatform} from '../../lib/platforms/native-desktop.js';
+import {noopLog} from '../server.js';
 
 const host = (features: string[] = []) => ({log: noopLog, isFeatureEnabled: (name: string) => features.includes(name)});
 
@@ -82,30 +81,5 @@ describe('NativeDesktopPlatform', () => {
       start({platformName: 'Mac', observatoryWsUri: 'ws://127.0.0.1:1/ws'}),
       (e: Error) => e instanceof errors.SessionNotCreatedError && /Cannot connect/.test(e.message),
     );
-  });
-
-  it('connects, and disposes the socket when it stops', async () => {
-    const server = new FakeVmService({host: '127.0.0.1', port: 0});
-    await new Promise<void>((resolve) => server.on('listening', resolve));
-    server.register('getVM', () => ({isolates: [{name: 'main', id: 'isolates/1'}]}));
-    server.register('getIsolate', () => ({extensionRPCs: ['ext.flutter.driver']}));
-    const url = `ws://127.0.0.1:${tcpPort(server.wss)}/ws`;
-    try {
-      const {session} = await start({platformName: 'Mac', observatoryWsUri: url});
-      const socket = (session.transport as VmTransport).socket;
-      assert.equal(socket?.isolateId, 'isolates/1');
-      assert.equal(session.vmServiceUrl, url);
-      assert.equal(session.native, null);
-      assert.ok(socket?.isConnected);
-
-      await session.stop();
-
-      assert.equal(socket?.isConnected, false);
-    } finally {
-      for (const client of server.wss.clients) {
-        client.terminate();
-      }
-      await server.close();
-    }
   });
 });

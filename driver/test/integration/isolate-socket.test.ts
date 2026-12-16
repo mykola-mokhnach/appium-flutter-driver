@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {after, before, it} from 'node:test';
 
-import {execute} from '../lib/commands/execute.js';
-import {executeElementCommand} from '../lib/commands/flutter-driver.js';
-import {IsolateSocket} from '../lib/vm/isolate_socket.js';
-import {connectSocket} from '../lib/vm/observatory.js';
-import {FakeVmService, noopLog, tcpPort, vmTransport} from './server.js';
+import {execute} from '../../lib/commands/execute.js';
+import {executeElementCommand} from '../../lib/commands/flutter-driver.js';
+import {IsolateSocket} from '../../lib/vm/isolate_socket.js';
+import {connectSocket} from '../../lib/vm/observatory.js';
+import {FakeVmService, noopLog, tcpPort, vmTransport} from '../server.js';
 
 const sockets: IsolateSocket[] = [];
 let server: FakeVmService;

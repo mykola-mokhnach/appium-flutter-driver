@@ -38,8 +38,10 @@
     "prepublishOnly": "cp ../README.md ../LICENSE ./",
     "release": "semantic-release",
     "prepare": "npm run clean && npm run build",
-    "test": "npm run build && node --enable-source-maps --test \"build/test/*.test.js\"",
-    "test:coverage": "npm run build && mkdir -p coverage && node --experimental-test-coverage --test-coverage-include=\"build/lib/**/*.js\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test \"build/test/*.test.js\"",
+    "test": "npm run build && node --enable-source-maps --test \"build/test/**/*.test.js\"",
+    "test:unit": "npm run build && node --enable-source-maps --test \"build/test/unit/**/*.test.js\"",
+    "test:integration": "npm run build && node --enable-source-maps --test \"build/test/integration/**/*.test.js\"",
+    "test:coverage": "npm run build && mkdir -p coverage && node --experimental-test-coverage --test-coverage-include=\"build/lib/**/*.js\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test \"build/test/**/*.test.js\"",
     "clean-dependency": "rm -rf node_modules && rm -f package-lock.json"
   },
   "dependencies": {

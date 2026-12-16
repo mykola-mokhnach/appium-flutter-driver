@@ -6,11 +6,11 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 import {XCUITestDriver} from 'appium-xcuitest-driver';
 
-import {FlutterDriver} from '../lib/driver.js';
-import {IosPlatform, IosSession} from '../lib/platforms/ios.js';
-import type {LogMonitor} from '../lib/vm/log-monitor.js';
-import {startVmServiceLogMonitor} from '../lib/vm/observatory.js';
-import {FakeVmService, noopLog, tcpPort} from './server.js';
+import {FlutterDriver} from '../../lib/driver.js';
+import {IosPlatform, IosSession} from '../../lib/platforms/ios.js';
+import type {LogMonitor} from '../../lib/vm/log-monitor.js';
+import {startVmServiceLogMonitor} from '../../lib/vm/observatory.js';
+import {FakeVmService, noopLog, tcpPort} from '../server.js';
 
 type Capabilities = Record<string, unknown>;
 const w3cCaps = (alwaysMatch: Capabilities = {}, firstMatch: Capabilities[] = [{}]) => ({alwaysMatch, firstMatch});

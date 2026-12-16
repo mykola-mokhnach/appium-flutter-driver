@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {it} from 'node:test';
 
-import {execute} from '../lib/commands/execute.js';
-import {AndroidPlatform, AndroidSession} from '../lib/platforms/android.js';
-import {DesktopChromiumPlatform} from '../lib/platforms/desktop-chromium.js';
-import {findPlatform, listPlatformNames} from '../lib/platforms/index.js';
-import {IosPlatform, IosSession} from '../lib/platforms/ios.js';
-import {NativeDesktopPlatform} from '../lib/platforms/native-desktop.js';
-import {noopLog} from './server.js';
+import {execute} from '../../lib/commands/execute.js';
+import {AndroidPlatform, AndroidSession} from '../../lib/platforms/android.js';
+import {DesktopChromiumPlatform} from '../../lib/platforms/desktop-chromium.js';
+import {findPlatform, listPlatformNames} from '../../lib/platforms/index.js';
+import {IosPlatform, IosSession} from '../../lib/platforms/ios.js';
+import {NativeDesktopPlatform} from '../../lib/platforms/native-desktop.js';
+import {noopLog} from '../server.js';
 
 it('finds the platform that the capabilities request', () => {
   assert.ok(findPlatform({platformName: 'Android'}) instanceof AndroidPlatform);

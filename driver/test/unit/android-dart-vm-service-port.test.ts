@@ -3,7 +3,7 @@ import {afterEach, beforeEach, it, mock} from 'node:test';
 
 import {AndroidUiautomator2Driver} from 'appium-uiautomator2-driver';
 
-import {AndroidPlatform} from '../lib/platforms/android.js';
+import {AndroidPlatform} from '../../lib/platforms/android.js';
 
 const noopLog = {info() {}, debug() {}, warn() {}, error() {}};
 type Capabilities = Record<string, unknown>;

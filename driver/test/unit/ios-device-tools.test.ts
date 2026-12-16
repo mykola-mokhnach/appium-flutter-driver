@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 
-import {deviceTools} from '../lib/platforms/ios-device.js';
-import {IosSession} from '../lib/platforms/ios.js';
-import {noopLog} from './server.js';
+import {deviceTools} from '../../lib/platforms/ios-device.js';
+import {IosSession} from '../../lib/platforms/ios.js';
+import {noopLog} from '../server.js';
 
 type StartDvt = NonNullable<Parameters<typeof deviceTools.launchApp>[4]>;
 

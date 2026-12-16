@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {it} from 'node:test';
 
-import {getScreenshot} from '../lib/commands/screen.js';
-import type {FlutterDriver} from '../lib/driver.js';
-import {vmTransport} from './server.js';
+import {getScreenshot} from '../../lib/commands/screen.js';
+import type {FlutterDriver} from '../../lib/driver.js';
+import {vmTransport} from '../server.js';
 
 const log = {debug() {}};
 const engineError = {code: -32000, message: 'Could not capture image screenshot.'};

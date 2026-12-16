@@ -6,10 +6,10 @@ import {afterEach, it, mock} from 'node:test';
 import {AndroidUiautomator2Driver} from 'appium-uiautomator2-driver';
 import {XCUITestDriver} from 'appium-xcuitest-driver';
 
-import {AndroidPlatform} from '../lib/platforms/android.js';
-import {deviceTools} from '../lib/platforms/ios-device.js';
-import {IosPlatform} from '../lib/platforms/ios.js';
-import {noopLog, tcpPort} from './server.js';
+import {AndroidPlatform} from '../../lib/platforms/android.js';
+import {deviceTools} from '../../lib/platforms/ios-device.js';
+import {IosPlatform} from '../../lib/platforms/ios.js';
+import {noopLog, tcpPort} from '../server.js';
 
 const w3cCaps = () => ({alwaysMatch: {}, firstMatch: [{}]}) as never;
 
